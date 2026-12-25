@@ -33,10 +33,17 @@ public class ArcBoltBulletType extends ArcBasicBulletType{
         return new ArcBoltData(z, zVel, gravity);
     }
 
-    /** Assuming accel and gravity stay constant, the bullet travels in a straight trajectory, */
     public Bullet create3DStraight(Entityc owner, Team team, float x, float y, float z, float angle, float tilt, float vel, float accel){
-        Math3D.rotate(Tmp.v31, vel, angle, 0f, tilt);
-        Math3D.rotate(Tmp.v32, accel, angle, 0f, tilt);
+        return create3DStraight(owner, team, x, y, z,
+            Math3D.rotate(new Vec3(), 1, angle, 0f, tilt),
+            vel, accel
+        );
+    }
+
+    /** Assuming accel and gravity stay constant, the bullet travels in a straight trajectory, */
+    public Bullet create3DStraight(Entityc owner, Team team, float x, float y, float z, Vec3 direction, float vel, float accel){
+        Tmp.v31.set(direction).scl(vel);
+        Tmp.v32.set(direction).scl(accel);
         Tmp.v1.set(Tmp.v31.x, Tmp.v31.y);
 
         ArcBoltData data = new ArcBoltData(z, Tmp.v31.z, -Tmp.v32.z);

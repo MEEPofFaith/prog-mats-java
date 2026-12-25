@@ -79,8 +79,8 @@ public class ArcBulletTestTurret extends FreeTurret{
                 velScl = 1f + Mathf.range(velocityRnd / 2f);
 
             ArcBulletType aType = (ArcBulletType)type;
-            Vec2 inacc = Math3D.inaccuracy(inaccuracy);
-            handleBullet(aType.create3D(this, team, x, y, shotZ, shootAngle + inacc.x, shotTilt + inacc.y, aType.gravity, velScl, targetPos.x, targetPos.y), xOffset, yOffset, shootAngle - rotation);
+            Vec3 inaccAngle = Math3D.randWithinCone(Math3D.rotate(Tmp.v31, 1f, shootAngle, 0f, shotTilt), inaccuracy * Mathf.degRad);
+            handleBullet(aType.create3D(this, team, x, y, shotZ, inaccAngle, aType.gravity, velScl, targetPos.x, targetPos.y), xOffset, yOffset, shootAngle - rotation);
 
             (shootEffect == null ? type.shootEffect : shootEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);
             (smokeEffect == null ? type.smokeEffect : smokeEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);

@@ -351,12 +351,16 @@ public abstract class ArcBulletType extends BulletType{
     }
 
     public Bullet create3D(Entityc owner, Team team, float x, float y, float z, float angle, float tilt, float gravity, float velocityScl, float aimX, float aimY){
-        Vec3 vel = Math3D.rotate(Tmp.v31, speed, angle, 0f, tilt);
+        return create3D(owner, team, x, y, z, Math3D.rotate(Tmp.v31, 1f, angle, 0f, tilt), gravity, velocityScl, aimX, aimY);
+    }
+
+    public Bullet create3D(Entityc owner, Team team, float x, float y, float z, Vec3 direction, float gravity, float velocityScl, float aimX, float aimY){
+        Vec3 vel = direction.cpy().scl(speed);
         ArcBulletData data = createData(z, vel.z * velocityScl, gravity);
 
         //Taken from normal bullet create
         Bullet bullet = beginBulletCreate(owner, team, x, y, aimX, aimY);
-        bullet.rotation(angle);
+        bullet.rotation(Mathf.atan2(direction.x, direction.y));
         bullet.vel.set(vel.x, vel.y);
         bullet.set(x, y);
         bullet.lastX = x;

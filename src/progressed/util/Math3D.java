@@ -83,6 +83,27 @@ public class Math3D{
         return Fill3D.vec;
     }
 
+    // https://math.stackexchange.com/questions/56784/generate-a-random-direction-within-a-cone
+    public static Vec3 randWithinCone(Vec3 axis, float spread){
+        Vec3 a = axis.cpy().nor();
+        Vec3 u = a.cpy();
+        if(a.y > 0.95f){
+            u.crs(Vec3.X);
+        }else{
+            u.crs(Vec3.Y);
+        }
+        u.nor();
+        Vec3 v = a.cpy().crs(u);
+        float phi = Mathf.random(-Mathf.PI, Mathf.PI);
+        float theta = (float)Math.acos(Mathf.random(Mathf.cos(spread), 1));
+        u.scl(Mathf.sin(phi));
+        v.scl(Mathf.cos(phi));
+        u.add(v);
+        u.scl(Mathf.sin(theta));
+        a.scl(Mathf.cos(theta));
+        return a.add(u);
+    }
+
     //See my notebook for half the calculation. Oh wait, you don't have access to it because I physically hold it.
     public static float homingPitch(float x1, float y1, float z1, float x2, float y2, float v2, float a, float g){
         float dst = Mathf.dst(x1, y1, x2, y2);

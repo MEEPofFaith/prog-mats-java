@@ -1,15 +1,19 @@
 package progressed.world.blocks.defence.turret.testing;
 
-import arc.graphics.g2d.*;
-import arc.math.*;
-import mindustry.entities.*;
-import mindustry.entities.bullet.*;
-import mindustry.entities.pattern.*;
-import progressed.entities.bullet.pseudo3d.*;
-import progressed.graphics.*;
-import progressed.graphics.draw3d.*;
+import arc.graphics.g2d.Draw;
+import arc.math.Angles;
+import arc.math.Mathf;
+import arc.math.geom.Vec3;
+import mindustry.entities.Effect;
+import mindustry.entities.Mover;
+import mindustry.entities.bullet.BulletType;
+import mindustry.entities.pattern.ShootPattern;
+import progressed.entities.bullet.pseudo3d.ArcBoltBulletType;
+import progressed.graphics.PMLayer;
+import progressed.graphics.draw3d.Draw3D;
+import progressed.util.Math3D;
 
-import static mindustry.Vars.*;
+import static mindustry.Vars.tilesize;
 
 public class ArcBulletScatterTestTurret extends ArcBulletTestTurret{
     public float bAccel = 0f;
@@ -52,7 +56,7 @@ public class ArcBulletScatterTestTurret extends ArcBulletTestTurret{
                 velScl = 1f + Mathf.range(velocityRnd / 2f);
 
             ArcBoltBulletType aType = (ArcBoltBulletType)type;
-            handleBullet(aType.create3DStraight(this, team, x, y, shotZ, shootAngle, Mathf.random(-90f, -90f + inaccuracy), aType.speed * velScl, bAccel), xOffset, yOffset, shootAngle - rotation);
+            handleBullet(aType.create3DStraight(this, team, x, y, shotZ, Math3D.randWithinCone(new Vec3(0, -1, 0), inaccuracy * Mathf.degRad), aType.speed * velScl, bAccel), xOffset, yOffset, shootAngle - rotation);
 
             (shootEffect == null ? type.shootEffect : shootEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);
             (smokeEffect == null ? type.smokeEffect : smokeEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);
