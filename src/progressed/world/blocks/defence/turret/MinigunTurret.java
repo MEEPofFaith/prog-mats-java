@@ -31,9 +31,9 @@ public class MinigunTurret extends ItemTurret{
         super.setStats();
 
         stats.remove(Stat.reload);
-        float minValue = 60f / minReload * shoot.shots;
-        float maxValue = 60f / reload * shoot.shots;
-        stats.add(Stat.reload, PMUtls.stringsFixed(minValue) + " - " + PMUtls.stringsFixed(maxValue) + StatUnit.perSecond.localized());
+        float minSpeed = 60f / reload * shoot.shots;
+        float maxSpeed = 60f / minReload * shoot.shots;
+        stats.add(Stat.reload, PMUtls.stringsFixed(minSpeed) + " - " + PMUtls.stringsFixed(maxSpeed) + StatUnit.perSecond.localized());
     }
 
     @Override
