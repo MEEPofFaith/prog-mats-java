@@ -165,6 +165,7 @@ public class PMBlocks{
                 barLength = 9f;
             }};
             size = 4;
+            reload = 4f * 60f;
             range = 255f;
             scaledHealth = 140f;
             shootCone = 35f;

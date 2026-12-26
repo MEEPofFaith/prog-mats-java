@@ -30,8 +30,8 @@ public class MinigunTurretRewrite extends ItemTurret{
         super.setStats();
 
         stats.remove(Stat.reload);
-        float minValue = minReload / 90f * 60f * shoot.shots;
-        float maxValue = reload / 90f * 60f * shoot.shots;
+        float minValue = minReload / 60f * shoot.shots;
+        float maxValue = reload / 60f * shoot.shots;
         stats.add(Stat.reload, PMUtls.stringsFixed(minValue) + " - " + PMUtls.stringsFixed(maxValue) + StatUnit.perSecond.localized());
     }
 
@@ -187,9 +187,9 @@ public class MinigunTurretRewrite extends ItemTurret{
         }
 
         @Override
-        protected void updateReload(){
+        protected void handleReload(){
             if(shootWarmup >= minWarmup)
-                reloadCounter += delta() * ammoReloadMultiplier() * baseReloadSpeed();
+                super.handleReload();
         }
 
         @Override
@@ -199,7 +199,7 @@ public class MinigunTurretRewrite extends ItemTurret{
                     BulletType type = peekAmmo();
                     shoot(type);
                 }
-                reloadCounter %= reload;
+                reloadCounter %= reloadTime();
                 totalSpins++;
             }
         }

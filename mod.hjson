@@ -1,4 +1,5 @@
 {
+    "name": "prog-mats",
     "displayName": "Meepscellaneous Concepts",
     "subtitle": "The machinations of a madman.",
     "description": "A collection of random ideas that come to my head.\n\n[red]REQUIRES `MEEPofFaith/black-hole-renderer` TO RUN.[]",

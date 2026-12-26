@@ -20,7 +20,7 @@ public class DrawMinigunTurret extends DrawTurret{
     public float barX, barY, barStroke, barLength;
     public float barWidth = 1.5f, barHeight = 0.75f;
     
-    TextureRegion barrel, barrelOutline;
+    TextureRegion barrel, barrelOutline, barrelHeat;
 
     @Override
     public void getRegionsToOutline(Block block, Seq<TextureRegion> out){
@@ -33,6 +33,7 @@ public class DrawMinigunTurret extends DrawTurret{
         super.load(block);
 
         barrel = Core.atlas.find(block.name + "-barrel");
+        barrelHeat = Core.atlas.find(block.name + "-barrel-heat");
         barrelOutline = Core.atlas.find(block.name + "-barrel-outline");
     }
 
@@ -55,7 +56,7 @@ public class DrawMinigunTurret extends DrawTurret{
             Draw.z(Layer.turret - 0.005f - Mathf.sinDeg(a) / 1000f);
             Draw.rect(barrel, mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot());
             if(mBuild.currHeats[i] > 0.001f){
-                Drawf.additive(heat, block.heatColor.write(Tmp.c1).a(mBuild.currHeats[i]), mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot(), Draw.z());
+                Drawf.additive(barrelHeat, block.heatColor.write(Tmp.c1).a(mBuild.currHeats[i]), mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot(), Draw.z());
             }
         }
 
