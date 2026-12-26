@@ -173,8 +173,8 @@ public class PMBlocks{
             shootSound = Sounds.shootSpectre;
             targetAir = targetGround = true;
             recoils = 4;
-            recoil = 3f;
-            recoilTime = 90f;
+            recoil = 1f;
+            recoilTime = 40f;
             cooldownTime = 60f;
             inaccuracy = 3f;
             shootEffect = smokeEffect = ammoUseEffect = Fx.none;
@@ -213,9 +213,9 @@ public class PMBlocks{
             shootCone = 35f;
             shootSound = Sounds.shootSpectre;
             targetAir = targetGround = true;
-            recoil = 3f;
-            recoilTime = 90f;
-            cooldownTime = 10f;
+            recoil = 1f;
+            recoilTime = 40f;
+            cooldownTime = 60f;
             inaccuracy = 3f;
             shootEffect = smokeEffect = ammoUseEffect = Fx.none;
             heatColor = Pal.turretHeat;
@@ -262,9 +262,9 @@ public class PMBlocks{
             shootCone = 35f;
             shootSound = Sounds.shootSpectre;
             targetAir = targetGround = true;
-            recoil = 3f;
-            recoilTime = 90f;
-            cooldownTime = 10f;
+            recoil = 1f;
+            recoilTime = 40f;
+            cooldownTime = 60f;
             inaccuracy = 3f;
             shootEffect = Fx.shootSmall;
             smokeEffect = Fx.shootSmallSmoke;

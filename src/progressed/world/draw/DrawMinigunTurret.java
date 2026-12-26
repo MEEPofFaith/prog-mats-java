@@ -20,6 +20,7 @@ public class DrawMinigunTurret extends DrawTurret{
     public float barX, barY, barStroke, barLength;
     public float sideMag = 1.5f, forwardMag = 0.75f;
     public float barrelAngle = 180f;
+    public float barrelRecoil = 1f;
     
     TextureRegion barrel, barrelOutline, barrelHeat;
 
@@ -49,15 +50,17 @@ public class DrawMinigunTurret extends DrawTurret{
         float spacing = 360f / block.recoils;
         float angle = mBuild.progress() * spacing + barrelAngle;
         for(int i = 0; i < block.recoils; i++){
+            int ii = (i + mBuild.totalSpins) % block.recoils;
             float a = angle - i * spacing;
             Draw.z(Layer.turret - 0.01f);
-            v.trns(mBuild.rotation - 90f, sideMag * Mathf.cosDeg(a), forwardMag * Mathf.sinDeg(a)).add(mBuild.recoilOffset);
+            v.trns(mBuild.drawrot(), sideMag * Mathf.cosDeg(a), forwardMag * Mathf.sinDeg(a))
+                .add(mBuild.recoilOffset)
+                .add(Tmp.v2.trns(mBuild.drawrot(), 0, -mBuild.curRecoils[ii] * barrelRecoil));
             Draw.rect(barrelOutline, mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot());
             Draw.z(Layer.turret - 0.005f - Mathf.sinDeg(a) / 1000f);
             Draw.rect(barrel, mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot());
-            float bHeat = mBuild.currHeats[(i + mBuild.totalSpins) % block.recoils];
-            if(bHeat > 0.001f){
-                Drawf.additive(barrelHeat, block.heatColor.write(Tmp.c1).a(bHeat), mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot(), Draw.z());
+            if(mBuild.currHeats[ii] > 0.001f){
+                Drawf.additive(barrelHeat, block.heatColor.write(Tmp.c1).a(mBuild.currHeats[ii]), mBuild.x + v.x, mBuild.y + v.y, mBuild.drawrot(), Draw.z());
             }
         }
 
