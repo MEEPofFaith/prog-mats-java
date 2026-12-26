@@ -3,6 +3,7 @@ package progressed.content;
 import arc.graphics.*;
 import arc.math.geom.*;
 import arc.struct.*;
+import ent.anno.Annotations.*;
 import mindustry.content.*;
 import mindustry.entities.abilities.*;
 import mindustry.entities.bullet.*;
@@ -12,35 +13,27 @@ import mindustry.type.*;
 import mindustry.type.unit.*;
 import progressed.ai.*;
 import progressed.content.effects.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.type.unit.*;
 import progressed.type.weapons.*;
 
 @SuppressWarnings("unchecked")
 public class PMUnitTypes{
-    public static UnitType
-
-    //TODO A chain of air units with DriftTrail shenanigans. Serpulo. Steal crab unit cyan pallet.
-    echo, presence, ghoul, phantom, apparition,
-
-    //TODO A chain of sword-based units. Ground. Serpulo or Erekir? Red pallet.
-    puncture, penetration, incision, laceration, amputation,
-
-    //sentry
-    barrage, strikedown,
+    //sentries
+    public static @EntityDef({SentryUnitc.class, Unitc.class, TimedKillc.class}) UnitType barrage, strikedown;
 
     //legged ground miner.
-    draug,
+    public static @EntityDef({Unitc.class, Legsc.class, BuildingTetherc.class, NoCoreDepositc.class}) UnitType draug;
 
     //signal flare
-    flareSmall, flareMedium, flareLarge,
+    public static @EntityDef({Unitc.class, SignalFlareUnitc.class}) UnitType flareSmall, flareMedium, flareLarge;
 
     //swords
-    danceSword, masqueradeSword;
+    public static @EntityDef({Unitc.class, BuildingTetherc.class, SwordUnitc.class}) UnitType danceSword, masqueradeSword;
 
     public static void load(){
         //Region Sentry Units
-        barrage = EntityRegistry.content("barrage", SentryUnit.class, name -> new SentryUnitType(name){{
+        barrage = new SentryUnitType("barrage"){{
             lifetime = 39f * 60f;
 
             Weapon gunL = new Weapon(name + "-gun-r"){{
@@ -80,9 +73,9 @@ public class PMUnitTypes{
             for(int i = 0; i < 4; i++){
                 engines.add(new AnchorEngine(3f * Geometry.d8edge(i).x, 3f * Geometry.d8edge(i).y, 1.25f, i * 90f + 45f));
             }
-        }});
+        }};
 
-        strikedown = EntityRegistry.content("downpour", SentryUnit.class, name -> new SentryUnitType(name){{
+        strikedown = new SentryUnitType("downpour"){{
             lifetime = 32f * 60f;
             range = maxRange = 40f * 8f;
 
@@ -132,9 +125,9 @@ public class PMUnitTypes{
             for(int i = 0; i < 4; i++){
                 engines.add(new AnchorEngine(3f * Geometry.d8edge(i).x, 3f * Geometry.d8edge(i).y, 1.25f, i * 90f + 45f));
             }
-        }});
+        }};
 
-        draug = EntityRegistry.content("draug", NoCoreDepositBuildingTetherLegsUnit.class, name -> new ErekirUnitType(name){{
+        draug = new ErekirUnitType("draug"){{
             controller = u -> new DepotMinerAI();
             isEnemy = false;
             allowedInPayloads = false;
@@ -195,40 +188,40 @@ public class PMUnitTypes{
                 //fully regen in 90 seconds
                 percentAmount = 1f / (90f * 60f) * 100f;
             }});
-        }});
+        }};
 
-        flareSmall = EntityRegistry.content("small-flare", SignalFlareUnit.class, name -> new SignalFlareUnitType(name){{
+        flareSmall = new SignalFlareUnitType("small-flare"){{
             health = 400f;
             hideDetails = false;
             attraction = 800f;
             flareY = 29f / 4f;
-        }});
+        }};
 
-        flareMedium = EntityRegistry.content("medium-flare", SignalFlareUnit.class, name -> new SignalFlareUnitType(name, 8f * 60f){{
+        flareMedium = new SignalFlareUnitType("medium-flare", 8f * 60f){{
             health = 1500f;
             hideDetails = false;
             attraction = 11000f;
             flareY = 45f / 4f;
             flareEffectSize = 1.5f;
-        }});
+        }};
 
-        flareLarge = EntityRegistry.content("large-flare", SignalFlareUnit.class, name -> new SignalFlareUnitType(name, 15f * 60f){{
+        flareLarge = new SignalFlareUnitType("large-flare", 15f * 60f){{
             health = 6000f;
             hideDetails = false;
             attraction = 26000f;
             flareY = 61f / 4f;
             flareEffectSize = 2f;
-        }});
+        }};
 
-        danceSword = EntityRegistry.content("dance-sword", SwordUnit.class, name -> new SwordUnitType(name){{
+        danceSword = new SwordUnitType("dance-sword"){{
             baseY = -4f;
             tipY = 11f;
             damage = 65f;
             hitEffect = OtherFx.swordStab;
             trailLength = 5;
-        }});
+        }};
 
-        masqueradeSword = EntityRegistry.content("ball-sword", SwordUnit.class, name -> new SwordUnitType(name){{
+        masqueradeSword = new SwordUnitType("ball-sword"){{
             baseY = -33f / 4f;
             tipY = 89f / 4f;
             damage = 90f;
@@ -236,6 +229,8 @@ public class PMUnitTypes{
             trailLength = 8;
             trailScl = 4;
             trailVel = 8;
-        }});
+        }};
+
+        EntityRegistry.registerUnits();
     }
 }

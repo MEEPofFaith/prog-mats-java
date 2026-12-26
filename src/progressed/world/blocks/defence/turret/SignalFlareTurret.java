@@ -14,7 +14,7 @@ import mindustry.ui.*;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.meta.*;
 import progressed.entities.bullet.unit.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.util.*;
 import progressed.world.meta.*;
 

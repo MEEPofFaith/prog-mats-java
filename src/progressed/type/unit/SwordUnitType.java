@@ -12,7 +12,7 @@ import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
 import progressed.ai.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.*;
 import progressed.graphics.trails.*;
 

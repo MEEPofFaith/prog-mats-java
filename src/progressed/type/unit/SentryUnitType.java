@@ -18,7 +18,7 @@ import mindustry.type.unit.*;
 import mindustry.ui.*;
 import mindustry.world.meta.*;
 import progressed.ai.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.util.*;
 import progressed.world.meta.*;
 
@@ -75,7 +75,7 @@ public class SentryUnitType extends ErekirUnitType{
     public void drawOutline(Unit unit){
         super.drawOutline(unit);
 
-        SentryUnit sentry = (SentryUnit)unit;
+        TimedKillUnitSentryUnit sentry = (TimedKillUnitSentryUnit)unit;
         float z = Draw.z();
         Draw.z(z + (anchorOver ? 0.5f : -0.5f));
         if(anchorOver){
@@ -91,7 +91,7 @@ public class SentryUnitType extends ErekirUnitType{
     public void drawBody(Unit unit){
         super.drawBody(unit);
 
-        SentryUnit sentry = (SentryUnit)unit;
+        TimedKillUnitSentryUnit sentry = (TimedKillUnitSentryUnit)unit;
         float z = Draw.z();
         Draw.z(z + (anchorOver ? 0.5f : -0.5f));
         Drawf.spinSprite(anchorRegion, sentry.anchorX, sentry.anchorY, sentry.anchorRot);
@@ -107,7 +107,7 @@ public class SentryUnitType extends ErekirUnitType{
     public void drawCell(Unit unit){
         super.drawCell(unit);
 
-        SentryUnit sentry = (SentryUnit)unit;
+        TimedKillUnitSentryUnit sentry = (TimedKillUnitSentryUnit)unit;
         float z = Draw.z();
         Draw.z(z + (anchorOver ? 0.5f : -0.5f));
         applyColor(unit);
@@ -119,7 +119,7 @@ public class SentryUnitType extends ErekirUnitType{
 
     @Override
     public Color cellColor(Unit unit){
-        float f = ((SentryUnit)unit).fout(), min = 0.5f;
+        float f = ((TimedKillUnitSentryUnit)unit).fout(), min = 0.5f;
         return super.cellColor(unit).mul(min + (1 - min) * f);
     }
 
@@ -128,7 +128,7 @@ public class SentryUnitType extends ErekirUnitType{
         if(unit.elevation < 1 && !unit.dead && unit.health > 0) unit.elevation = Mathf.clamp(unit.elevation + riseSpeed * Time.delta);
 
         if(unit.health == Float.POSITIVE_INFINITY){ //I want Testing Utilities invincibility to work.
-            ((SentryUnit)unit).time = 0;
+            ((TimedKillUnitSentryUnit)unit).time = 0;
         }
 
         super.update(unit);
@@ -139,7 +139,7 @@ public class SentryUnitType extends ErekirUnitType{
         Unit unit = super.create(team);
         unit.elevation = startElevation;
         unit.health = unit.maxHealth;
-        //((SentryUnit)unit).duration = duration;
+        //((TimedKillUnitSentryUnit)unit).duration = duration;
         return unit;
     }
 
@@ -168,7 +168,7 @@ public class SentryUnitType extends ErekirUnitType{
             bars.add(new Bar("stat.health", Pal.health, unit::healthf).blink(Color.white));
             bars.row();
 
-            SentryUnit sentry = ((SentryUnit)unit);
+            TimedKillUnitSentryUnit sentry = ((TimedKillUnitSentryUnit)unit);
             bars.add(new Bar(
                 () -> Core.bundle.format("bar.pm-lifetime", PMUtls.stringsFixed(sentry.fout() * 100f)),
                 () -> Pal.accent,
@@ -204,7 +204,7 @@ public class SentryUnitType extends ErekirUnitType{
 
         @Override
         public void draw(Unit unit){
-            SentryUnit sentry = (SentryUnit)unit;
+            TimedKillUnitSentryUnit sentry = (TimedKillUnitSentryUnit)unit;
             SentryUnitType type = (SentryUnitType)unit.type;
             float scale = type.useEngineElevation ? unit.elevation : 1f;
 

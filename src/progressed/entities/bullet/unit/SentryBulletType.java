@@ -6,7 +6,7 @@ import mindustry.entities.bullet.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 
 public class SentryBulletType extends BulletType{
     public SentryBulletType(UnitType unit){
@@ -47,7 +47,7 @@ public class SentryBulletType extends BulletType{
         u.set(b);
         u.rotation(b.rotation());
         u.vel.add(b.vel());
-        if(u instanceof SentryUnit s) s.anchorVel.add(b.vel());
+        if(u instanceof SentryUnitc s) s.anchorVel().add(b.vel());
         u.add();
     }
 }

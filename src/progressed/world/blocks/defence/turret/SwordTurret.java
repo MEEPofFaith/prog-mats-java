@@ -22,7 +22,7 @@ import mindustry.world.blocks.*;
 import mindustry.world.blocks.defense.turrets.*;
 import mindustry.world.meta.*;
 import progressed.content.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.*;
 import progressed.type.unit.*;
 

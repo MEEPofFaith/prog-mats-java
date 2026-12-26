@@ -7,7 +7,7 @@ import mindustry.content.*;
 import mindustry.entities.bullet.*;
 import mindustry.gen.*;
 import mindustry.type.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.*;
 import progressed.world.blocks.defence.turret.SignalFlareTurret.*;
 

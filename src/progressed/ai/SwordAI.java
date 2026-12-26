@@ -4,7 +4,7 @@ import arc.math.*;
 import arc.math.geom.*;
 import arc.util.*;
 import mindustry.entities.units.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.type.unit.*;
 import progressed.world.blocks.defence.turret.SwordTurret.*;
 

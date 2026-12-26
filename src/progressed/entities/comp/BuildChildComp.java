@@ -7,13 +7,12 @@ import mindustry.gen.*;
 import mindustry.world.blocks.defense.turrets.BaseTurret.*;
 
 @EntityComponent
-abstract class BuildChildComp implements Posc, Rotc{
+abstract class BuildChildComp implements Posc, Rotc, Childc{
     @Import float x, y, rotation;
 
-    @Nullable
-    Posc parent;
-    boolean rotWithParent;
-    float offsetX, offsetY, offsetPos, offsetRot;
+    @Import Posc parent;
+    @Import boolean rotWithParent;
+    @Import float offsetX, offsetY, offsetPos, offsetRot;
 
     @Override
     public void add(){

@@ -15,7 +15,7 @@ import mindustry.ui.*;
 import mindustry.world.meta.*;
 import progressed.ai.*;
 import progressed.content.effects.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.util.*;
 import progressed.world.meta.*;
 

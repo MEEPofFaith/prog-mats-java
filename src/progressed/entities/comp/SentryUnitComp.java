@@ -7,11 +7,10 @@ import ent.anno.Annotations.*;
 import mindustry.*;
 import mindustry.gen.*;
 import mindustry.type.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.type.unit.*;
 
 @EntityComponent
-@EntityDef({SentryUnitc.class, Unitc.class, TimedKillc.class})
 abstract class SentryUnitComp implements Unitc, TimedKillc{
     @Import float x, y, rotation, elevation, dragMultiplier;
     @Import int id;

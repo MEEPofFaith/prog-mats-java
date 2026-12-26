@@ -13,7 +13,7 @@ import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.world.*;
 import mindustry.world.meta.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.draw3d.*;
 
 import static mindustry.Vars.*;

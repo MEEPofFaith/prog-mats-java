@@ -1,6 +1,7 @@
 package progressed.ai;
 
 import arc.math.geom.*;
+import mindustry.ai.*;
 import mindustry.entities.units.*;
 import mindustry.gen.*;
 import mindustry.type.*;
@@ -27,7 +28,7 @@ public class DepotMinerAI extends AIController{
         UnitMinerDepotBuild home = home();
         if(mining){
             if(targetItem() == null || //No targetted item
-                home.oreTiles.getNull(targetItem()) == null || //No ore target tile
+                home.oreTiles.get(targetItem()) == null || //No ore target tile
                 unit.stack.amount >= unit.type.itemCapacity ||
                 (targetItem() != null && !unit.acceptsItem(targetItem())) || //Inventory full
                 home.acceptStack(targetItem(), 1, unit) == 0 //Depot is full
@@ -84,8 +85,8 @@ public class DepotMinerAI extends AIController{
         }else{
             vecOut.set(targetPos);
 
-            boolean move = controlPath.getPathPosition(unit, vecMovePos, targetPos, vecOut, noFound);
-            if(move){
+            ControlPathfinder.PathfindResult result = controlPath.getPathPosition(unit, vecMovePos, targetPos);
+            if(result.move){
                 moveTo(vecOut, mining && unit.within(targetPos, unit.type.mineRange / 2) ? unit.type.mineRange : 0.5f, 8f);
             }
         }

@@ -8,12 +8,11 @@ import mindustry.content.*;
 import mindustry.game.*;
 import mindustry.gen.*;
 import mindustry.type.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.type.unit.*;
 import progressed.world.blocks.defence.turret.SignalFlareTurret.*;
 
 @EntityComponent
-@EntityDef({SignalFlareUnitc.class, Unitc.class})
 abstract class SignalFlareUnitComp implements Unitc, Scaled{
     @Import float x, y, health, rotation;
     @Import boolean dead, wasPlayer;

@@ -14,14 +14,13 @@ import mindustry.gen.*;
 import mindustry.type.*;
 import progressed.ai.*;
 import progressed.content.effects.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.trails.*;
 import progressed.type.unit.*;
 
 import static mindustry.Vars.*;
 
 @EntityComponent
-@EntityDef({SwordUnitc.class, Unitc.class, BuildingTetherc.class})
 abstract class SwordUnitComp implements Unitc, BuildingTetherc{
     @Import float x, y, rotation, elevation;
     @Import Vec2 vel;

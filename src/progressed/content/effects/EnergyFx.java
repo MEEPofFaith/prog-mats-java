@@ -8,7 +8,7 @@ import blackhole.entities.effect.*;
 import mindustry.entities.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
-import progressed.gen.entities.*;
+import progressed.gen.*;
 import progressed.graphics.*;
 import progressed.util.*;
 

@@ -144,7 +144,7 @@ public class PMBlocks{
         PMModules.load();
 
         // region Turrets
-        minigun = new MinigunTurret("minigun"){{
+        minigun = new MinigunTurretRewrite("minigun"){{
             requirements(Category.turret, with(
                 Items.copper, 200,
                 Items.graphite, 175,
@@ -158,23 +158,25 @@ public class PMBlocks{
                 Items.pyratite, MinigunBullets.standardIncendiaryMini,
                 Items.thorium, MinigunBullets.standardThoriumMini
             );
+            drawer = new DrawMinigunTurret(){{
+                barX = 4f;
+                barY = -10f;
+                barStroke = 1f;
+                barLength = 9f;
+            }};
             size = 4;
             range = 255f;
             scaledHealth = 140f;
             shootCone = 35f;
             shootSound = Sounds.shootSpectre;
             targetAir = targetGround = true;
+            recoils = 4;
             recoil = 3f;
             recoilTime = 90f;
             cooldownTime = 10f;
             inaccuracy = 3f;
             shootEffect = smokeEffect = ammoUseEffect = Fx.none;
             heatColor = Pal.turretHeat;
-
-            barX = 4f;
-            barY = -10f;
-            barStroke = 1f;
-            barLength = 9f;
 
             coolant = consumeCoolant(0.2f);
         }};
