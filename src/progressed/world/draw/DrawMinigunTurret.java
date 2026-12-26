@@ -14,7 +14,7 @@ import mindustry.world.Block;
 import mindustry.world.blocks.defense.turrets.Turret;
 import mindustry.world.blocks.defense.turrets.Turret.TurretBuild;
 import mindustry.world.draw.DrawTurret;
-import progressed.world.blocks.defence.turret.MinigunTurretRewrite.MinigunTurretRewriteBuild;
+import progressed.world.blocks.defence.turret.MinigunTurret.MinigunTurretBuild;
 
 public class DrawMinigunTurret extends DrawTurret{
     public float barX, barY, barStroke, barLength;
@@ -40,7 +40,7 @@ public class DrawMinigunTurret extends DrawTurret{
 
     @Override
     public void drawTurret(Turret block, TurretBuild build){
-        if(!(build instanceof MinigunTurretRewriteBuild mBuild)) return;
+        if(!(build instanceof MinigunTurretBuild mBuild)) return;
 
         Vec2 v = Tmp.v1;
 

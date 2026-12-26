@@ -2,95 +2,36 @@ package progressed.world.blocks.defence.turret;
 
 import arc.*;
 import arc.graphics.*;
-import arc.graphics.g2d.*;
 import arc.math.*;
-import arc.math.geom.*;
-import arc.struct.*;
 import arc.util.*;
-import arc.util.io.*;
+import mindustry.entities.*;
 import mindustry.entities.bullet.*;
-import mindustry.graphics.*;
+import mindustry.gen.*;
 import mindustry.ui.*;
-import mindustry.world.*;
 import mindustry.world.blocks.defense.turrets.*;
-import mindustry.world.consumers.*;
-import mindustry.world.draw.*;
 import mindustry.world.meta.*;
 import progressed.util.*;
 
 import static mindustry.Vars.*;
 
 public class MinigunTurret extends ItemTurret{
-    public float windupSpeed = 0.00625f, windDownSpeed = 0.0125f, minFiringSpeed = 3f, logicSpeedScl = 0.25f, maxSpeed = 30f;
-    public float barX, barY, barStroke, barLength;
-    public float barWidth = 1.5f, barHeight = 0.75f;
+    public float minReload = 3f;
+    public float shootCooldownSpeed = 0.0125f;
+    public float logicSpeedScl = 0.25f; // TODO: Reimpl or remove?
 
     public MinigunTurret(String name){
         super(name);
-
-        drawer = new DrawTurret(){
-            TextureRegion barrel, barrelOutline;
-
-            @Override
-            public void getRegionsToOutline(Block block, Seq<TextureRegion> out){
-                super.getRegionsToOutline(block, out);
-                out.add(barrel);
-            }
-
-            @Override
-            public void load(Block block){
-                super.load(block);
-
-                barrel = Core.atlas.find(block.name + "-barrel");
-                barrelOutline = Core.atlas.find(block.name + "-barrel-outline");
-            }
-
-            @Override
-            public void drawTurret(Turret block, TurretBuild build){
-                if(!(build instanceof MinigunTurretBuild m)) return;
-
-                Vec2 v = Tmp.v1;
-
-                Draw.z(Layer.turret- 0.01f);
-                Draw.rect(outline, build.x + m.recoilOffset.x, build.y + m.recoilOffset.y, build.drawrot());
-                for(int i = 0; i < 4; i++){
-                    Draw.z(Layer.turret - 0.01f);
-                    v.trns(m.rotation - 90f, barWidth * Mathf.cosDeg(m.spin - 90 * i), barHeight * Mathf.sinDeg(m.spin - 90 * i)).add(m.recoilOffset);
-                    Draw.rect(barrelOutline, m.x + v.x, m.y + v.y, m.drawrot());
-                    Draw.z(Layer.turret - 0.005f - Mathf.sinDeg(m.spin - 90 * i) / 1000f);
-                    Draw.rect(barrel, m.x + v.x, m.y + v.y, m.drawrot());
-                    if(m.heats[i] > 0.001f){
-                        Drawf.additive(heat, heatColor.write(Tmp.c1).a(m.heats[i]), m.x + v.x, m.y + v.y, m.drawrot(), Draw.z());
-                    }
-                }
-
-                Draw.z(Layer.turret);
-                super.drawTurret(block, build);
-
-                if(m.speedf() > 0.0001f){
-                    Draw.color(m.barColor());
-                    Lines.stroke(barStroke);
-                    for(int i = 0; i < 2; i++){
-                        v.trns(m.drawrot(), barX * Mathf.signs[i], barY).add(m.recoilOffset);
-                        Lines.lineAngle(m.x + v.x, m.y + v.y, m.rotation, barLength * Mathf.clamp(m.speedf()), false);
-                    }
-                }
-            }
-
-            @Override
-            public void drawHeat(Turret block, TurretBuild build){
-                //Don't
-            }
-        };
+        shootWarmupSpeed = 1f / (10f * 60f); // Realllly slow
+        minWarmup = 0.01f;
     }
 
     @Override
     public void setStats(){
         super.setStats();
-        
+
         stats.remove(Stat.reload);
-        float minValue = minFiringSpeed / 90f * 60f * shoot.shots;
-        float maxValue = maxSpeed / 90f * 60f * shoot.shots;
+        float minValue = minReload / 60f * shoot.shots;
+        float maxValue = reload / 60f * shoot.shots;
         stats.add(Stat.reload, PMUtls.stringsFixed(minValue) + " - " + PMUtls.stringsFixed(maxValue) + StatUnit.perSecond.localized());
     }
 
@@ -98,104 +39,219 @@ public class MinigunTurret extends ItemTurret{
     public void setBars(){
         super.setBars();
         addBar("pm-minigun-speed", (MinigunTurretBuild entity) -> new Bar(
-            () -> Core.bundle.format("bar.pm-minigun-speed", PMUtls.stringsFixed(entity.speedf() * 100f)),
+            () -> Core.bundle.format("bar.pm-minigun-speed", PMUtls.stringsFixed(entity.warmup() * 100f)),
             entity::barColor,
-            entity::speedf
+            entity::warmup
         ));
     }
 
     public class MinigunTurretBuild extends ItemTurretBuild{
-        protected float[] heats = {0f, 0f, 0f, 0f};
-        protected float spinSpeed, spin;
+        public int totalSpins = 0;
+        public @Nullable float[] currHeats;
+
+        float lastRangeChange; // bruh
 
         public Color barColor(){
-            return spinSpeed > minFiringSpeed ? team.color : team.palette[2];
+            return shootWarmup > minWarmup ? team.color : team.palette[2];
+        }
+
+        public float reloadTime(){
+            return Mathf.lerp(reload, minReload, shootWarmup);
         }
 
         @Override
         public void updateTile(){
-            boolean notShooting = !hasAmmo() || !isShooting() || !isActive();
-            if(notShooting){
-                spinSpeed = Mathf.approachDelta(spinSpeed, 0, windDownSpeed);
+            if(!validateTarget()) target = null;
+            isShooting = alwaysShooting || (unit.controller() instanceof Player ? unit.isShooting() : logicControlled() ? logicShooting : target != null);
+
+            if(unit.isPlayer()){ //there's no reason to update this when a player isn't controlling it
+                unit.ammo(getAmmoFraction());
             }
 
-            if(spinSpeed > getMaxSpeed()){
-                spinSpeed = Mathf.approachDelta(spinSpeed, getMaxSpeed(), windDownSpeed);
+            if(soundLoop != null){
+                soundLoop.update(x, y, shouldActiveSound(), activeSoundVolume());
             }
 
-            for(int i = 0; i < 4; i++){
-                heats[i] = Math.max(heats[i] - Time.delta / cooldownTime, 0);
+            boolean shouldWarmp = (isShooting && canConsume()) || charging();
+            float warmupTarget = shouldWarmp ? 1f : 0f;
+            float warmupSpeed = shouldWarmp ? shootWarmupSpeed : shootCooldownSpeed;
+            if(warmupTarget > 0 && !controlled()){
+                warmupHold = 1f;
             }
-            
-            super.updateTile();
+            if(warmupHold > 0f){
+                warmupHold -= Time.delta / warmupMaintainTime;
+                warmupTarget = 1f;
+            }
+
+            if(linearWarmup){
+                shootWarmup = Mathf.approachDelta(shootWarmup, warmupTarget, warmupSpeed * (warmupTarget > 0 ? efficiency : 1f));
+            }else{
+                shootWarmup = Mathf.lerpDelta(shootWarmup, warmupTarget, warmupSpeed * (warmupTarget > 0 ? efficiency : 1f));
+            }
+
+            wasShooting = false;
+
+            curRecoil = Mathf.approachDelta(curRecoil, 0, 1 / recoilTime);
+            if(recoils > 0){
+                if(curRecoils == null) curRecoils = new float[recoils];
+                for(int i = 0; i < recoils; i++){
+                    curRecoils[i] = Mathf.approachDelta(curRecoils[i], 0, 1 / recoilTime);
+                }
+                if(currHeats == null) currHeats = new float[recoils];
+                for(int i = 0; i < recoils; i++){
+                    currHeats[i] = Mathf.approachDelta(currHeats[i], 0, 1 / cooldownTime);
+                }
+            }
+            heat = Mathf.approachDelta(heat, 0, 1 / cooldownTime);
+            charge = charging() ? Mathf.approachDelta(charge, 1, 1 / shoot.firstShotDelay) : 0;
+
+            unit.tile(this);
+            unit.rotation(rotation);
+            unit.team(team);
+            recoilOffset.trns(rotation, -Mathf.pow(curRecoil, recoilPow) * recoil);
+
+            if(logicControlTime > 0){
+                logicControlTime -= Time.delta;
+            }
+
+            if(heatRequirement > 0){
+                heatReq = calculateHeat(sideHeat);
+            }
+
+            if(rotate){
+                //sync underlying rotation; 0-3 rotation is a shadowed field
+                ((Building)this).rotation = Mathf.mod(Mathf.round(rotation / 90f), 4);
+            }
+
+            handleReload();
+
+            if(state.rules.fog){
+                float newRange = hasAmmo() ? peekAmmo().rangeChange : 0f;
+                if(newRange != lastRangeChange){
+                    lastRangeChange = newRange;
+                    fogControl.forceUpdate(team, this);
+                }
+            }
+
+            if(activationTimer > 0){
+                activationTimer -= Time.delta;
+                return;
+            }
+
+            if(hasAmmo()){
+                if(Float.isNaN(reloadCounter)) reloadCounter = 0;
+
+                if(timer(timerTarget, target != null ? newTargetInterval : targetInterval)){
+                    findTarget();
+                }
+
+                if(validateTarget()){
+                    boolean canShoot;
+
+                    if(controlled()){ //player behavior
+                        targetPos.set(unit.aimX(), unit.aimY());
+                        canShoot = unit.isShooting();
+                    }else if(logicControlled()){ //logic behavior
+                        canShoot = logicShooting;
+                    }else{ //default AI behavior
+                        targetPosition(target);
+
+                        if(Float.isNaN(rotation)) rotation = 0;
+                        canShoot = within(target, range() + (target instanceof Sized hb ? hb.hitSize()/1.9f : 0f));
+                    }
+
+                    if(!controlled()){
+                        unit.aimX(targetPos.x);
+                        unit.aimY(targetPos.y);
+                    }
+
+                    float targetRot = angleTo(targetPos);
+
+                    if(shouldTurn()){
+                        turnToTarget(targetRot);
+                    }
+
+                    if(!alwaysShooting && Angles.angleDist(rotation, targetRot) < shootCone && canShoot){
+                        wasShooting = true;
+                    }
+                }else{
+                    target = null;
+                }
+
+                if(alwaysShooting){
+                    wasShooting = true;
+                }
+            }
+
+            updateShooting();
+        }
+
+        @Override
+        protected void handleReload(){
+            if(shootWarmup >= minWarmup)
+                super.handleReload();
         }
 
         @Override
         protected void updateShooting(){
-            if(!hasAmmo()) return;
-
-            spinSpeed = Mathf.approachDelta(spinSpeed, getMaxSpeed(), windupSpeed * peekAmmo().reloadMultiplier * timeScale);
-
-            if(reloadCounter >= 90 && spinSpeed > minFiringSpeed){
-                BulletType type = peekAmmo();
-
-                shoot(type);
-
-                reloadCounter = spin % 90;
-
-                heats[Mathf.floor(spin - 90) % 360 / 90] = 1f;
-            }
-        }
-
-        @Override
-        protected void updateReload(){
-            boolean shooting = hasAmmo() && isShooting() && isActive();
-            float multiplier = hasAmmo() ? peekAmmo().reloadMultiplier : 1f;
-            float add = spinSpeed * multiplier * Time.delta;
-            if(shooting && coolant != null && coolant.efficiency(this) > 0 && efficiency > 0){
-                float capacity = coolant instanceof ConsumeLiquidFilter filter ? filter.getConsumed(this).heatCapacity : 1f;
-                coolant.update(this);
-                add += coolant.amount * edelta() * capacity * coolantMultiplier;
-
-                if(Mathf.chance(0.06 * coolant.amount)){
-                    coolEffect.at(x + Mathf.range(size * tilesize / 2f), y + Mathf.range(size * tilesize / 2f));
+            if(reloadCounter >= reloadTime() && !charging()){
+                if(shootWarmup >= minWarmup && wasShooting){
+                    BulletType type = peekAmmo();
+                    shoot(type);
                 }
-            }
-            spin += add;
-            reloadCounter += add;
-        }
-
-        protected float getMaxSpeed(){
-            return maxSpeed * (!isControlled() && logicControlled() && logicShooting ? logicSpeedScl : 1f);
-        }
-
-        protected float speedf(){
-            return spinSpeed / maxSpeed;
-        }
-
-        @Override
-        public void write(Writes write){
-            super.write(write);
-            write.f(spinSpeed);
-            write.f(spin % 360f);
-        }
-
-        @Override
-        public void read(Reads read, byte revision){
-            super.read(read, revision);
-
-            if(revision >= 2){
-                spinSpeed = read.f();
-
-                if(revision >= 3){
-                    spin = read.f();
-                }
+                reloadCounter %= reloadTime();
+                totalSpins++;
             }
         }
 
         @Override
-        public byte version(){
-            return 3;
+        public float progress(){
+            return Mathf.clamp(reloadCounter / reloadTime());
+        }
+
+        @Override
+        protected void bullet(BulletType type, float xOffset, float yOffset, float angleOffset, Mover mover){
+            queuedBullets --;
+
+            if(dead || (!consumeAmmoOnce && !hasAmmo())) return;
+
+            float
+                xSpread = Mathf.range(xRand),
+                bulletX = x + Angles.trnsx(rotation - 90, shootX + xOffset + xSpread, shootY + yOffset),
+                bulletY = y + Angles.trnsy(rotation - 90, shootX + xOffset + xSpread, shootY + yOffset),
+                shootAngle = rotation + angleOffset + Mathf.range(inaccuracy + type.inaccuracy);
+
+            float baseLife = (1f - lifeRnd) + Mathf.random(lifeRnd) + extraLife,
+                lifeScl = type.scaleLife ? Mathf.clamp((baseLife + scaleLifetimeOffset) * Mathf.dst(bulletX, bulletY, targetPos.x, targetPos.y) / type.range, minRange() / type.range, range() / type.range) : baseLife;
+
+            //TODO aimX / aimY for multi shot turrets?
+            handleBullet(type.create(this, team, bulletX, bulletY, shootAngle, -1f, (1f - velocityRnd) + Mathf.random(velocityRnd) + extraVelocity, lifeScl, null, mover, targetPos.x, targetPos.y), xOffset, yOffset, shootAngle - rotation);
+
+            (shootEffect == null ? type.shootEffect : shootEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);
+            (smokeEffect == null ? type.smokeEffect : smokeEffect).at(bulletX, bulletY, rotation + angleOffset, type.hitColor);
+            (type.shootSound != Sounds.none ? type.shootSound : shootSound).at(bulletX, bulletY, Mathf.random(soundPitchMin, soundPitchMax), shootSoundVolume);
+
+            ammoUseEffect.at(
+                x - Angles.trnsx(rotation, ammoEjectBack),
+                y - Angles.trnsy(rotation, ammoEjectBack),
+                rotation * Mathf.sign(xOffset)
+            );
+
+            if(shake > 0){
+                Effect.shake(shake, shake, this);
+            }
+
+            curRecoil = 1f;
+            if(recoils > 0){
+                curRecoils[totalSpins % recoils] = 1f;
+                currHeats[totalSpins % recoils] = 1f; // I can't believe I have to copy an entire method for a 2 line change.
+            }
+            heat = 1f;
+            totalShots++;
+
+            if(!consumeAmmoOnce){
+                useAmmo();
+            }
         }
     }
 }

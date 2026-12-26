@@ -144,7 +144,7 @@ public class PMBlocks{
         PMModules.load();
 
         // region Turrets
-        minigun = new MinigunTurretRewrite("minigun"){{
+        minigun = new MinigunTurret("minigun"){{
             requirements(Category.turret, with(
                 Items.copper, 200,
                 Items.graphite, 175,
@@ -166,6 +166,7 @@ public class PMBlocks{
             }};
             size = 4;
             reload = 4f * 60f;
+            minReload = 2f;
             range = 255f;
             scaledHealth = 140f;
             shootCone = 35f;
@@ -198,9 +199,16 @@ public class PMBlocks{
                 Items.pyratite, MinigunBullets.standardIncendiaryMini,
                 Items.thorium, MinigunBullets.standardThoriumMini
             );
+            drawer = new DrawMinigunTurret(){{
+                barX = 4f;
+                barY = -10f;
+                barStroke = 1f;
+                barLength = 9f;
+            }};
             size = 4;
+            reload = 4f * 60f;
+            minReload = 3f;
             range = 255f;
-            maxSpeed = 27f;
             scaledHealth = 150;
             shootCone = 35f;
             shootSound = Sounds.shootSpectre;
@@ -211,11 +219,6 @@ public class PMBlocks{
             inaccuracy = 3f;
             shootEffect = smokeEffect = ammoUseEffect = Fx.none;
             heatColor = Pal.turretHeat;
-
-            barX = 4f;
-            barY = -10f;
-            barStroke = 1f;
-            barLength = 9f;
 
             shoot = new ShootBarrel(){{
                 shots = 2;
@@ -244,10 +247,17 @@ public class PMBlocks{
                 Items.pyratite, MinigunBullets.standardIncendiaryMini,
                 Items.thorium, MinigunBullets.standardThoriumMini
             );
+            drawer = new DrawMinigunTurret(){{
+                barX = 4f;
+                barY = -10f;
+                barStroke = 1f;
+                barLength = 9f;
+            }};
             size = 4;
+            reload = 4f * 60f;
+            minReload = 5f;
             hideDetails = false;
             range = 255f;
-            maxSpeed = 24f;
             scaledHealth = 160f;
             shootCone = 35f;
             shootSound = Sounds.shootSpectre;
@@ -260,11 +270,6 @@ public class PMBlocks{
             smokeEffect = Fx.shootSmallSmoke;
             ammoUseEffect = Fx.none;
             heatColor = Pal.turretHeat;
-
-            barX = 5f;
-            barY = -10f;
-            barStroke = 1f;
-            barLength = 9f;
 
             shoot = new ShootBarrel(){{
                 shots = 4;
