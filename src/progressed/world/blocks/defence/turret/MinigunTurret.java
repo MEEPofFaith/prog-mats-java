@@ -15,13 +15,14 @@ import progressed.util.*;
 import static mindustry.Vars.*;
 
 public class MinigunTurret extends ItemTurret{
-    public float minReload = 3f;
+    public float minReload = 5f;
     public float shootCooldownSpeed = 0.0125f;
     public float logicSpeedScl = 0.25f; // TODO: Reimpl or remove?
 
     public MinigunTurret(String name){
         super(name);
         shootWarmupSpeed = 1f / (10f * 60f); // Realllly slow
+        reload = 10f * 60f;
         minWarmup = 0.01f;
     }
 
@@ -190,6 +191,11 @@ public class MinigunTurret extends ItemTurret{
         protected void handleReload(){
             if(shootWarmup >= minWarmup)
                 super.handleReload();
+        }
+
+        @Override
+        protected float baseReloadSpeed() {
+            return !enabled ? 1f : super.baseReloadSpeed();
         }
 
         @Override
