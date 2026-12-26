@@ -15,14 +15,14 @@ import progressed.util.*;
 import static mindustry.Vars.*;
 
 public class MinigunTurretRewrite extends ItemTurret{
-    public float minReload = 10f;
+    public float minReload = 3f;
     public float shootCooldownSpeed = 0.0125f;
     public float logicSpeedScl = 0.25f; // TODO: Reimpl or remove?
 
     public MinigunTurretRewrite(String name){
         super(name);
-        shootWarmupSpeed = 0.00625f;
-        minWarmup = 0.05f;
+        shootWarmupSpeed = 1f / (10f * 60f); // Realllly slow
+        minWarmup = 0.01f;
     }
 
     @Override
@@ -243,8 +243,8 @@ public class MinigunTurretRewrite extends ItemTurret{
 
             curRecoil = 1f;
             if(recoils > 0){
-                curRecoils[barrelCounter % recoils] = 1f;
-                currHeats[barrelCounter % recoils] = 1f; // I can't believe I have to copy an entire method for a single line addition.
+                curRecoils[totalSpins % recoils] = 1f;
+                currHeats[totalSpins % recoils] = 1f; // I can't believe I have to copy an entire method for a 2 line change.
             }
             heat = 1f;
             totalShots++;

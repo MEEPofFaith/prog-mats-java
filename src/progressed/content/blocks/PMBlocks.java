@@ -174,7 +174,7 @@ public class PMBlocks{
             recoils = 4;
             recoil = 3f;
             recoilTime = 90f;
-            cooldownTime = 10f;
+            cooldownTime = 60f;
             inaccuracy = 3f;
             shootEffect = smokeEffect = ammoUseEffect = Fx.none;
             heatColor = Pal.turretHeat;
