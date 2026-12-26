@@ -73,7 +73,7 @@ public class MinigunTurret extends ItemTurret{
             }
 
             boolean shouldWarmp = (isShooting && canConsume()) || charging();
-            float warmupTarget = shouldWarmp ? 1f : 0f;
+            float warmupTarget = shouldWarmp ? (!isControlled() && logicControlled() && logicShooting ? logicSpeedScl : 1f) : 0f;
             float warmupSpeed = shouldWarmp ? shootWarmupSpeed : shootCooldownSpeed;
             if(warmupTarget > 0 && !controlled()){
                 warmupHold = 1f;
